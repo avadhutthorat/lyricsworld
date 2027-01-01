@@ -7,10 +7,14 @@ class Tracks extends Component {
     return (
       <Consumer>
         {value => {
-          const { track_list, heading } = value;
+          const { track_list, heading, error } = value;
 
-          if (track_list === undefined || track_list.length === 0) {
+          if (error) {
+            return <p className="text-center">{error}</p>;
+          } else if (track_list === undefined) {
             return <Spinner />;
+          } else if (track_list.length === 0) {
+            return <p className="text-center">No songs found.</p>;
           } else {
             return (
               <React.Fragment>

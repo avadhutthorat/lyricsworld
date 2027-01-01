@@ -1,0 +1,12 @@
+name = "lyricsworld-proxy"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://avadhutthorat.github.io,http://localhost:3000"
+
+# Per visitor: 60 requests a minute
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }
