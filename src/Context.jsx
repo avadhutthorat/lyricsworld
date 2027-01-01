@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import axios from "axios";
+import { getTopTracks } from "./api";
 const Context = React.createContext();
 
 const reducer = (state, action) => {
@@ -8,7 +8,13 @@ const reducer = (state, action) => {
       return {
         ...state,
         track_list: action.payload,
+        error: null,
         heading: "Search Results"
+      };
+    case "LOAD_FAILED":
+      return {
+        ...state,
+        error: "Songs could not be loaded. Please try again later."
       };
     default:
       return state;
@@ -17,23 +23,18 @@ const reducer = (state, action) => {
 
 export class Provider extends Component {
   state = {
-    track_list: [],
+    track_list: undefined,
     heading: "Top 10 Tracks",
+    error: null,
     dispatch: action => this.setState(state => reducer(state, action))
   };
 
   componentDidMount = () => {
-    axios
-      .get(
-        `https://cors-anywhere.herokuapp.com/https://api.musixmatch.com/ws/1.1/chart.tracks.get?chart_name=top&page=1&page_size=10&country=in&f_has_lyrics=1&apikey=${
-          import.meta.env.REACT_APP_MM_KEY
-        }`
-      )
-      .then(res => {
-        this.setState({ track_list: res.data.message.body.track_list });
-      })
+    getTopTracks()
+      .then(track_list => this.setState({ track_list }))
       .catch(err => {
         console.log(err);
+        this.state.dispatch({ type: "LOAD_FAILED" });
       });
   };
 

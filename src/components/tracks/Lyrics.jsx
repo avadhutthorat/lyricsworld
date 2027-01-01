@@ -1,39 +1,33 @@
 import React, { Component } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
 import Spinner from "../layout/Spinner";
+import { getLyrics, getTrack } from "../../api";
 
 class Lyrics extends Component {
   state = {
     track: {},
-    lyrics: {}
+    lyrics: {},
+    error: false
   };
   componentDidMount() {
-    axios
-      .get(
-        `https://cors-anywhere.herokuapp.com/https://api.musixmatch.com/ws/1.1/track.lyrics.get?track_id=${
-          this.props.match.params.id
-        }&apikey=${import.meta.env.REACT_APP_MM_KEY}`
-      )
-      .then(res => {
-        //console.log(res.data.message.body.lyrics);
-        this.setState({ lyrics: res.data.message.body.lyrics });
-        return axios.get(
-          `https://cors-anywhere.herokuapp.com/https://api.musixmatch.com/ws/1.1/track.get?track_id=${
-            this.props.match.params.id
-          }&apikey=${import.meta.env.REACT_APP_MM_KEY}`
-        );
-      })
-      .then(res => {
-        this.setState({ track: res.data.message.body.track });
-      })
+    const { id } = this.props.match.params;
+    Promise.all([getLyrics(id), getTrack(id)])
+      .then(([lyrics, track]) => this.setState({ lyrics, track }))
       .catch(err => {
         console.log(err);
+        this.setState({ error: true });
       });
   }
 
   render() {
-    const { track, lyrics } = this.state;
+    const { track, lyrics, error } = this.state;
+    if (error) {
+      return (
+        <p className="text-center">
+          These lyrics could not be loaded. <Link to="/">Back to songs</Link>
+        </p>
+      );
+    }
     if (
       track === undefined ||
       lyrics === undefined ||

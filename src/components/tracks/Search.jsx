@@ -1,6 +1,7 @@
 import React, { Component } from "react";
-import axios from "axios";
 import { Consumer } from "../../Context";
+import { searchTracks } from "../../api";
+
 class Search extends Component {
   state = {
     trackTitle: ""
@@ -13,23 +14,20 @@ class Search extends Component {
   findTrack = (dispatch, e) => {
     e.preventDefault();
 
-    axios
-      .get(
-        `https://cors-anywhere.herokuapp.com/https://api.musixmatch.com/ws/1.1/track.search?q_track=${
-          this.state.trackTitle
-        }&page_size=10&page=1&s_track_rating=desc&apikey=${
-          import.meta.env.REACT_APP_MM_KEY
-        }`
-      )
-      .then(res => {
+    const title = this.state.trackTitle.trim();
+    if (!title) return;
+
+    searchTracks(title)
+      .then(track_list => {
         dispatch({
           type: "SEARCH_TRACKS",
-          payload: res.data.message.body.track_list
+          payload: track_list
         });
-        this.setState({ trackTitle: " " });
+        this.setState({ trackTitle: "" });
       })
       .catch(err => {
         console.log(err);
+        dispatch({ type: "LOAD_FAILED" });
       });
   };
 
